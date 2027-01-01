@@ -1,0 +1,79 @@
+:root {
+  --primary: #4f46e5;
+  --soft: #eef0fd;
+  --bg: #f7f8fa;
+  --card: #ffffff;
+  --text: #17191f;
+  --muted: #667085;
+  --border: #e4e7ec;
+  --danger: #c4281c;
+  --success: #137a42;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--primary); text-decoration: none; }
+h1 { font-size: 1.3rem; margin: 0 0 12px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+p { margin: 4px 0; }
+small { display: block; }
+
+input, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+label { display: block; margin-bottom: 12px; font-weight: 600; }
+label input, label textarea { margin-top: 4px; font-weight: 400; }
+button, .button { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--primary); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+button:disabled { opacity: 0.6; }
+button.secondary { background: var(--soft); color: var(--primary); }
+button.danger { background: var(--danger); }
+button.link { background: none; color: var(--muted); padding: 6px 10px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.success { color: var(--success); }
+.empty { color: var(--muted); text-align: center; padding: 20px; margin: 0; }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 0.75rem; text-align: center; }
+
+/* ---------- Top menu and pages ---------- */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
+.brand { font-size: 1.1rem; color: var(--primary); }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav a { padding: 6px 10px; border-radius: 8px; color: var(--muted); font-weight: 600; }
+nav a.active { background: var(--soft); color: var(--primary); }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+.page { max-width: 640px; margin: 0 auto; }
+div.page > section { margin-bottom: 14px; }
+.auth { max-width: 360px; margin: 8vh auto; }
+.auth button { width: 100%; margin-bottom: 8px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.row:last-child { border-bottom: 0; }
+.search { display: flex; gap: 8px; margin-bottom: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Chat ---------- */
+.chat { display: grid; grid-template-columns: 280px minmax(0, 1fr); height: calc(100vh - 100px); height: calc(100dvh - 100px); padding: 0; overflow: hidden; }
+.chat aside { overflow-y: auto; border-right: 1px solid var(--border); }
+.chat aside .row { padding: 10px 14px; color: var(--text); }
+.chat aside .row.active { background: var(--soft); }
+.window { display: flex; flex-direction: column; min-height: 0; }
+p.window { justify-content: center; }
+.window header { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.window .error { padding: 0 14px; }
+.window form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.back { display: none; font-size: 1.4rem; }
+.messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; }
+.bubble { align-self: flex-start; max-width: 75%; padding: 8px 12px; border-radius: 12px; background: var(--soft); }
+.bubble p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.bubble.mine { align-self: flex-end; background: var(--primary); color: #fff; }
+.sender { font-weight: 600; }
+.time { opacity: 0.75; font-size: 0.75rem; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  main { padding: 10px; }
+  .chat { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 120px); }
+  .chat aside { border-right: 0; }
+  .chat:not(.open) .window { display: none; }
+  .chat.open aside { display: none; }
+  .back { display: block; }
+}
