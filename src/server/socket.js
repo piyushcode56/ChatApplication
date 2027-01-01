@@ -71,6 +71,11 @@ export function initSocket(server) {
       }
     });
 
+    // "typing" is only passed on to the other person, never saved
+    socket.on('typing', (data) => {
+      io.to(`user:${Number(data?.to) || 0}`).emit('typing', { from: me });
+    });
+
     // Sent by the browser when a message arrives in the chat that is open
     socket.on('message:read', (data) => {
       console.log(data);

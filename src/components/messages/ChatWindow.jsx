@@ -12,6 +12,8 @@ export default function ChatWindow({ person }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const bottom = useRef(null);
+  const [typing, setTyping] = useState(false);
+  const typingTimer = useRef(null);
 
   const loadMessages = () =>
     api
@@ -31,16 +33,27 @@ export default function ChatWindow({ person }) {
       const theirs = message.sender_id === person.id;
       if (!theirs && message.receiver_id !== person.id) return; // belongs to another chat
       setMessages((old) => [...old, message]);
-      if (theirs) socket.emit('message:read', { from: person.id });
+      if (theirs) {
+        setTyping(false); // their message arrived, so they stopped typing
+        socket.emit('message:read', { from: person.id });
+      }
+    };
+    // Show "typing…", and hide it after 2 seconds without a new key press
+    const onTyping = ({ from }) => {
+      if (from !== person.id) return;
+      setTyping(true);
+      clearTimeout(typingTimer.current);
+      typingTimer.current = setTimeout(() => setTyping(false), 2000);
     };
     const onRead = ({ by }) => {
       if (by === person.id) setMessages((old) => old.map((m) => (m.sender_id === user.id ? { ...m, is_read: 1 } : m)));
     };
 
-    socket.on('message:new', onMessage).on('message:read', onRead);
+    socket.on('message:new', onMessage).on('message:read', onRead).on('typing', onTyping);
     socket.io.on('reconnect', loadMessages); // only after a lost connection, to get missed messages
     return () => {
-      socket.off('message:new', onMessage).off('message:read', onRead);
+      socket.off('message:new', onMessage).off('message:read', onRead).off('typing', onTyping);
+      clearTimeout(typingTimer.current);
       socket.io.off('reconnect', loadMessages);
     };
   }, [socket]);
@@ -63,7 +76,9 @@ export default function ChatWindow({ person }) {
         <Link className="back" to="/">←</Link>
         <div>
           <strong>{person.name}</strong> <span className="muted">@{person.username}</span>
-          <small className={person.online ? 'success' : 'muted'}>{person.online ? 'Online' : 'Offline'}</small>
+          <small className={typing || person.online ? 'success' : 'muted'}>
+            {typing ? 'typing…' : person.online ? 'Online' : 'Offline'}
+          </small>
           <small className="muted">{person.bio}</small>
         </div>
       </header>
@@ -87,7 +102,15 @@ export default function ChatWindow({ person }) {
 
       {error && <p className="error">{error}</p>}
       <form onSubmit={send}>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message" maxLength={2000} />
+        <input
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            socket?.emit('typing', { to: person.id });
+          }}
+          placeholder="Type a message"
+          maxLength={2000}
+        />
         <button>Send</button>
       </form>
     </section>
