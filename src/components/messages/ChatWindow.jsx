@@ -63,6 +63,7 @@ export default function ChatWindow({ person }) {
         <Link className="back" to="/">←</Link>
         <div>
           <strong>{person.name}</strong> <span className="muted">@{person.username}</span>
+          <small className={person.online ? 'success' : 'muted'}>{person.online ? 'Online' : 'Offline'}</small>
           <small className="muted">{person.bio}</small>
         </div>
       </header>

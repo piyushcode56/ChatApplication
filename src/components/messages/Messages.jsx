@@ -11,13 +11,28 @@ export default function Messages() {
   const [people, setPeople] = useState(null);
   const [error, setError] = useState('');
 
-  // Load the connections once, when the page opens
-  useEffect(() => {
+  const loadPeople = () =>
     api
       .get('/messages')
       .then((res) => setPeople(res.data))
       .catch((err) => setError(err.message));
+
+  // Load the connections once, when the page opens
+  useEffect(() => {
+    loadPeople();
   }, []);
+
+  // Someone came online or went offline: change only that person
+  useEffect(() => {
+    const onPresence = ({ userId: id, online }) =>
+      setPeople((list) => list?.map((p) => (p.id === id ? { ...p, online } : p)));
+    socket?.on('presence', onPresence);
+    socket?.io.on('reconnect', loadPeople); // after a lost connection the statuses may be old
+    return () => {
+      socket?.off('presence', onPresence);
+      socket?.io.off('reconnect', loadPeople);
+    };
+  }, [socket]);
 
   const loaded = people !== null;
 
@@ -50,7 +65,7 @@ export default function Messages() {
         {people?.map((p) => (
           <NavLink className="row" key={p.id} to={`/chat/${p.id}`}>
             <div>
-              <strong>{p.name}</strong>
+              <strong>{p.name}</strong> {p.online && <span className="dot" title="Online" />}
               <small className="muted">@{p.username}</small>
             </div>
             {p.unread > 0 && <span className="badge">{p.unread}</span>}

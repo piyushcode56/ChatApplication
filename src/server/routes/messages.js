@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { query } from '../db.js';
 import { requireUser } from '../auth.js';
 import { HttpError } from '../helpers.js';
-import { isConnected, markRead } from '../socket.js';
+import { isConnected, isOnline, markRead } from '../socket.js';
 
 export const messageRoutes = Router();
 messageRoutes.use(requireUser);
@@ -20,7 +20,7 @@ messageRoutes.get('/', async (req, res) => {
      ORDER BY u.name`,
     [me, me, me, me]
   );
-  res.json(people);
+  res.json(people.map((p) => ({ ...p, online: isOnline(p.id) })));
 });
 
 // Messages with one person (the latest 200). Opening them marks them as read.

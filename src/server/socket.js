@@ -11,6 +11,20 @@ export const pairKey = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
 export const isConnected = (a, b) =>
   queryOne("SELECT id FROM connections WHERE pair_key = ? AND status = 'accepted'", [pairKey(a, b)]);
 
+// Online = at least one open tab, so that user's room exists
+export const isOnline = (userId) => io.sockets.adapter.rooms.has(`user:${userId}`);
+
+// Tell your connections that you came online or went offline
+async function tellConnections(me, online) {
+  const rows = await query(
+    `SELECT IF(requester_id = ?, receiver_id, requester_id) AS id FROM connections
+     WHERE status = 'accepted' AND (requester_id = ? OR receiver_id = ?)`,
+    [me, me, me]
+  );
+  console.log(rows);
+  rows.forEach((row) => io.to(`user:${row.id}`).emit('presence', { userId: me, online }));
+}
+
 // Mark the other person's messages as read, and tell them
 export async function markRead(me, other) {
   const result = await query('UPDATE conversations SET is_read = 1 WHERE sender_id = ? AND receiver_id = ? AND is_read = 0', [other, me]);
@@ -31,6 +45,12 @@ export function initSocket(server) {
   io.on('connection', (socket) => {
     const me = socket.user.id;
     socket.join(`user:${me}`);
+    tellConnections(me, true).catch(console.error);
+
+    // A closed tab leaves the room by itself. Offline only when no tab is left.
+    socket.on('disconnect', () => {
+      if (!isOnline(me)) tellConnections(me, false).catch(console.error);
+    });
 
     // Save the message, then send it to both people
     socket.on('message:send', async (data, reply) => {

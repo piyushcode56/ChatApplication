@@ -55,6 +55,7 @@ div.page > section { margin-bottom: 14px; }
 .chat aside { overflow-y: auto; border-right: 1px solid var(--border); }
 .chat aside .row { padding: 10px 14px; color: var(--text); }
 .chat aside .row.active { background: var(--soft); }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
 .window { display: flex; flex-direction: column; min-height: 0; }
 p.window { justify-content: center; }
 .window header { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
